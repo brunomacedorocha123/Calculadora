@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculadora</title>
+  <style>
+    /* Variáveis CSS: mudando aqui, muda o site inteiro */
+    :root {
+      --fundo: #e8eef2;
+      --cartao: #ffffff;
+      --texto: #1b2a35;
+      --texto-suave: #5d7080;
+      --borda: #c9d5de;
+      --destaque: #0f766e;
+      --destaque-escuro: #0b5a54;
+      --erro: #b3261e;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 1rem;
+      background: var(--fundo);
+      color: var(--texto);
+      font-family: "Segoe UI", system-ui, sans-serif;
+    }
+
+    .calculadora {
+      width: 100%;
+      max-width: 380px;
+      padding: 2rem;
+      background: var(--cartao);
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(27, 42, 53, 0.12);
+    }
+
+    h1 {
+      margin-bottom: 1.5rem;
+      font-size: 1.5rem;
+    }
+
+    .campos {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    input,
+    select {
+      width: 100%;
+      padding: 0.8rem 1rem;
+      font-size: 1rem;
+      color: var(--texto);
+      background: var(--cartao);
+      border: 1.5px solid var(--borda);
+      border-radius: 10px;
+    }
+
+    input:focus,
+    select:focus,
+    button:focus-visible {
+      outline: 3px solid rgba(15, 118, 110, 0.35);
+      border-color: var(--destaque);
+    }
+
+    button {
+      width: 100%;
+      margin-top: 1rem;
+      padding: 0.85rem;
+      font-size: 1.4rem;
+      font-weight: 600;
+      color: #fff;
+      background: var(--destaque);
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    button:hover {
+      background: var(--destaque-escuro);
+    }
+
+    .resultado {
+      margin-top: 1.25rem;
+      padding: 1rem;
+      min-height: 3.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-size: 1.15rem;
+      color: var(--texto-suave);
+      background: var(--fundo);
+      border-radius: 10px;
+    }
+
+    /* Classes que o JavaScript adiciona/remove */
+    .resultado.ok {
+      color: var(--texto);
+      font-size: 1.6rem;
+      font-weight: 600;
+    }
+
+    .resultado.erro {
+      color: var(--erro);
+    }
+  </style>
+</head>
+<body>
+  <main class="calculadora">
+    <h1>Calculadora</h1>
+
+    <div class="campos">
+      <input type="number" id="valor1" placeholder="Primeiro valor" aria-label="Primeiro valor">
+
+      <select id="operacao" aria-label="Operação">
+        <option value="soma">+ Soma</option>
+        <option value="subtracao">− Subtração</option>
+        <option value="multiplicacao">× Multiplicação</option>
+        <option value="divisao">÷ Divisão</option>
+      </select>
+
+      <input type="number" id="valor2" placeholder="Segundo valor" aria-label="Segundo valor">
+    </div>
+
+    <button id="btnIgual" type="button">=</button>
+
+    <p id="resultado" class="resultado" aria-live="polite">Digite os valores e clique no =</p>
+  </main>
+
+  <script>
+    // ===================================================
+    // 1) ELEMENTOS DA PÁGINA (usando let)
+    // ===================================================
+    let inputValor1 = document.getElementById("valor1");
+    let inputValor2 = document.getElementById("valor2");
+    let selectOperacao = document.getElementById("operacao");
+    let botaoIgual = document.getElementById("btnIgual");
+    let areaResultado = document.getElementById("resultado");
+
+    // ===================================================
+    // 2) FUNÇÃO PRINCIPAL
+    // ===================================================
+    function calcular() {
+      // Validação: campo vazio vira string ""
+      if (inputValor1.value === "" || inputValor2.value === "") {
+        areaResultado.innerText = "Preencha os dois valores.";
+        areaResultado.className = "resultado erro";
+        return; // sai da função
+      }
+
+      // .value sempre vem como texto, então convertemos com Number()
+      let numero1 = Number(inputValor1.value);
+      let numero2 = Number(inputValor2.value);
+      let operacao = selectOperacao.value;
+      let resultado;
+
+      // switch: cada case escreve o resultado na tela com innerText
+      switch (operacao) {
+        case "soma":
+          resultado = Number((numero1 + numero2).toFixed(8));
+          areaResultado.innerText = "Resultado: " + resultado;
+          areaResultado.className = "resultado ok";
+          break;
+
+        case "subtracao":
+          resultado = Number((numero1 - numero2).toFixed(8));
+          areaResultado.innerText = "Resultado: " + resultado;
+          areaResultado.className = "resultado ok";
+          break;
+
+        case "multiplicacao":
+          resultado = Number((numero1 * numero2).toFixed(8));
+          areaResultado.innerText = "Resultado: " + resultado;
+          areaResultado.className = "resultado ok";
+          break;
+
+        case "divisao":
+          if (numero2 === 0) {
+            areaResultado.innerText = "Não é possível dividir por zero.";
+            areaResultado.className = "resultado erro";
+          } else {
+            resultado = Number((numero1 / numero2).toFixed(8));
+            areaResultado.innerText = "Resultado: " + resultado;
+            areaResultado.className = "resultado ok";
+          }
+          break;
+
+        default:
+          areaResultado.innerText = "Operação inválida.";
+          areaResultado.className = "resultado erro";
+      }
+    }
+
+    // ===================================================
+    // 3) EVENTOS
+    // ===================================================
+    // Clique no botão "="
+    botaoIgual.addEventListener("click", calcular);
+
+    // Bônus: apertar Enter dentro dos inputs também calcula
+    [inputValor1, inputValor2].forEach(function (campo) {
+      campo.addEventListener("keydown", function (evento) {
+        if (evento.key === "Enter") calcular();
+      });
+    });
+  </script>
+</body>
+</html>
